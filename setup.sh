@@ -5,6 +5,7 @@ set -euo pipefail
 # Usage: ./setup.sh <project-name>
 
 PROJECT_NAME="${1:-}"
+BEADS_STATUS="Beads was not initialized; install 'bd' and initialize it before tracked work."
 
 if [ -z "$PROJECT_NAME" ]; then
   echo "Usage: ./setup.sh <project-name>"
@@ -36,16 +37,17 @@ git init
 git add -A
 git commit -m "chore: initialize from project template"
 
-# Initialize beads
+# Initialize beads without rewriting the template's canonical AGENTS.md
 if command -v bd &>/dev/null; then
-  bd init
+  bd init --non-interactive --skip-agents
   bd hooks install
+  BEADS_STATUS="Beads was initialized fresh with Git hooks."
   echo ""
   echo "Beads initialized with git hooks."
 else
   echo ""
   echo "Warning: 'bd' not found. Install beads and run:"
-  echo "  cd $DEST && bd init && bd hooks install"
+  echo "  cd $DEST && bd init --non-interactive --skip-agents && bd hooks install"
 fi
 
 if command -v openspec &>/dev/null; then
@@ -63,5 +65,5 @@ echo "  claude"
 echo "  > /brain-dump"
 echo ""
 echo "Notes:"
-echo "  - Beads was initialized fresh for this project."
+echo "  - $BEADS_STATUS"
 echo "  - OpenSpec is scaffold-only until you create a real artifact via /brain-dump or openspec commands."

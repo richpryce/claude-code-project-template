@@ -74,19 +74,10 @@ describe('UserService', () => {
 
 ## Running Tests
 
-```bash
-# All tests
-npm test
-
-# Watch mode
-npm test -- --watch
-
-# Specific file
-npm test -- user-service.test.ts
-
-# Coverage
-npm test -- --coverage
-```
+Use the exact focused-test, full-test, and coverage commands recorded in the
+`Commands` section of `AGENTS.md`. Replace its placeholders from the project's
+manifests and CI before implementation; do not assume a package manager or test
+framework.
 
 ## For AI Agents
 

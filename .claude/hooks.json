@@ -7,40 +7,40 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if command -v bd >/dev/null 2>&1 && bd list --json >/dev/null 2>&1; then bd list --json 2>/dev/null | grep -q '\"status\":\"in_progress\"' || echo '[Hook] BLOCKED: No in-progress beads issue. Run: bd create \"description\" -p 1 --json && bd update <id> --status in_progress' >&2; fi"
+            "command": "if command -v bd >/dev/null 2>&1 && bd list --json >/dev/null 2>&1; then bd list --json 2>/dev/null | grep -Eq '\"status\"[[:space:]]*:[[:space:]]*\"in_progress\"' || echo '[Hook] WARNING: No in-progress Beads issue. Run: bd create \"description\" -p 1 --json && bd update <id> --status in_progress' >&2; fi"
           }
         ],
-        "description": "Enforce beads issue before code changes"
+        "description": "Remind about Beads issue tracking before code changes"
       },
       {
         "matcher": "tool == \"Bash\" && tool_input.command matches \"git commit\"",
         "hooks": [
           {
             "type": "command",
-            "command": "if command -v bd >/dev/null 2>&1 && bd list --json >/dev/null 2>&1; then bd list --json 2>/dev/null | grep -q '\"status\":\"in_progress\"' || echo '[Hook] WARNING: No in-progress beads issue. Commits should reference an issue: git commit -m \"description (bd-xxx)\"' >&2; fi"
+            "command": "if command -v bd >/dev/null 2>&1 && bd list --json >/dev/null 2>&1; then bd list --json 2>/dev/null | grep -Eq '\"status\"[[:space:]]*:[[:space:]]*\"in_progress\"' || echo '[Hook] WARNING: No in-progress Beads issue. Start or update the relevant issue before committing when Beads is in use.' >&2; fi"
           }
         ],
-        "description": "Warn on commit without active beads issue"
+        "description": "Warn on commit without an active Beads issue"
       },
       {
         "matcher": "tool == \"Bash\" && tool_input.command matches \"git push\"",
         "hooks": [
           {
             "type": "command",
-            "command": "if command -v bd >/dev/null 2>&1 && bd list --json >/dev/null 2>&1; then echo '[Hook] Reminder: Run bd sync before pushing. Run /code-review if needed.'; fi"
+            "command": "if command -v bd >/dev/null 2>&1 && bd list --json >/dev/null 2>&1 && bd dolt remote list --json 2>/dev/null | grep -q '\"name\"'; then echo '[Hook] Reminder: Sync Beads before pushing. Run /code-review if needed.'; fi"
           }
         ],
-        "description": "Reminder to sync beads before push"
+        "description": "Remind about Beads sync before push when a remote is configured"
       },
       {
         "matcher": "tool == \"Bash\" && tool_input.command matches \"bd edit\"",
         "hooks": [
           {
             "type": "command",
-            "command": "echo '[Hook] BLOCKED: bd edit opens an interactive editor. Use bd update <id> --title/--description/--notes instead.' >&2"
+            "command": "echo '[Hook] WARNING: bd edit opens an interactive editor. Prefer bd update <id> --title/--description/--notes.' >&2"
           }
         ],
-        "description": "Block bd edit (interactive)"
+        "description": "Warn that bd edit is interactive"
       }
     ],
     "PostToolUse": [
@@ -49,10 +49,10 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node -e \"const fs=require('fs');let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const i=JSON.parse(d);const p=i.tool_input?.file_path;if(p&&fs.existsSync(p)){const c=fs.readFileSync(p,'utf8');if(/console\\.log/.test(c)){console.error('[Hook] WARNING: console.log found - remove before committing')}}console.log(d)})\""
+            "command": "if command -v node >/dev/null 2>&1; then node -e \"const fs=require('fs');let d='';process.stdin.on('data',c=>d+=c);process.stdin.on('end',()=>{const i=JSON.parse(d);const p=i.tool_input?.file_path;if(p&&fs.existsSync(p)){const c=fs.readFileSync(p,'utf8');if(/console\\.log/.test(c)){console.error('[Hook] WARNING: console.log found - remove before committing')}}console.log(d)})\"; fi"
           }
         ],
-        "description": "Warn about console.log after JS/TS edits"
+        "description": "Warn about console.log after JS/TS edits when Node is available"
       }
     ],
     "Stop": [
@@ -61,10 +61,10 @@
         "hooks": [
           {
             "type": "command",
-            "command": "if command -v bd >/dev/null 2>&1 && bd list --json >/dev/null 2>&1; then echo '[Hook] Reminder: Run bd sync if you made issue changes this session.' >&2; fi"
+            "command": "if command -v bd >/dev/null 2>&1 && bd list --json >/dev/null 2>&1 && bd dolt remote list --json 2>/dev/null | grep -q '\"name\"'; then echo '[Hook] Reminder: Sync Beads if you made issue changes this session.' >&2; fi"
           }
         ],
-        "description": "Remind to bd sync at session end"
+        "description": "Remind about Beads sync at session end when a remote is configured"
       }
     ]
   }

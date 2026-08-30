@@ -9,7 +9,8 @@ This template is meant to bootstrap a **fresh** project workflow, not to ship an
 1. copy the template into a new directory
 2. remove template-local `.git/`, `.beads/`, and `setup.sh`
 3. initialize a brand new git repository
-4. initialize a brand new Beads database and hooks
+4. initialize a brand new Beads database and hooks when `bd` is installed, or
+   print the deferred initialization command when it is not
 5. leave OpenSpec scaffold in place, ready for real artifacts
 
 That distinction matters:
@@ -21,7 +22,7 @@ That distinction matters:
 
 ### 1. Bootstrap
 
-Run:
+Run (with `bd` installed if you want Beads initialized immediately):
 
 ```bash
 ./setup.sh my-project
@@ -35,7 +36,7 @@ git clone https://github.com/richpryce/claude-code-project-template.git my-proje
 cd my-project
 rm -rf .git .beads setup.sh
 git init
-bd init
+bd init --non-interactive --skip-agents
 bd hooks install
 ```
 

@@ -1,6 +1,7 @@
 # Complete Bead
 
-Finish the current task, run quality gates, and close the beads issue.
+Finish the current task, run the project's real quality gates, and close the
+Beads issue.
 
 ## Instructions
 
@@ -8,40 +9,45 @@ Finish the current task, run quality gates, and close the beads issue.
    ```bash
    bd list --json
    ```
-   If none: suggest `/start-bead`.
+   If none exists, suggest `/start-bead`.
 
-2. Run quality gates (adapt to project stack):
+2. Read the exact commands in the `Commands` section of `AGENTS.md`. If its
+   placeholders are unresolved, derive the real commands from manifests and CI,
+   record them in `AGENTS.md`, and do not substitute generic `npm` commands.
+   Run the smallest relevant checks, followed by every required final gate.
+
+3. Confirm evidence appropriate to the change is present:
+   - acceptance, scenario, or contract evidence for changed user-visible behavior;
+   - focused integration or unit tests for changed logic;
+   - build, lint, type, migration, or security checks required by the project.
+
+4. Review the working tree:
    ```bash
-   npm test
-   npm run lint
-   npm run typecheck
-   ```
-   If `typecheck` does not exist, continue without failing on that step.
-
-3. Confirm outside-in evidence is present:
-   - Acceptance/E2E or contract tests for user-visible behavior
-   - Integration/unit coverage for critical logic
-
-4. Review uncommitted changes:
-   ```bash
-   git status
+   git status --short
+   git diff --check
    git diff --stat
    ```
 
-5. If checks pass — stage specific files (NOT `git add -A`), commit, close and sync:
+5. If checks pass, stage only task-owned files, create an atomic commit, and
+   close the issue:
    ```bash
    git add [specific files]
-   git commit -m "type(scope): description (bd-xxx)"
+   git commit -m "type(scope): description"
    bd close [id] --reason "Completed" --json
-   bd sync
    ```
+   Run `bd sync` only when a Dolt remote is configured. Push only when the task
+   or repository workflow requires publishing the branch.
 
-6. If checks fail — show failures, fix or propose fixes, do NOT close the issue.
+6. If checks fail, show the exact failures, fix them or report the blocker, and
+   do not close the issue.
 
 ## Human-in-the-loop
 
-Before closing, provide a concise checkpoint summary (what changed, test evidence, risks) and wait for user approval if this is a phase boundary.
+Before closing, provide a concise checkpoint summary covering changes,
+verification evidence, risks, and anything not verified. Wait for approval when
+this is an explicit phase boundary.
 
 ## Forbidden
 
-NEVER use `git add -A` (may stage secrets). Stage specific files by name.
+Never use `git add -A`; it can stage secrets or unrelated work. Stage specific
+files by name.

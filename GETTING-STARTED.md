@@ -23,9 +23,10 @@ npm install -g @fission-ai/openspec@latest
 cd my-project-name
 ```
 
-This copies the template, initializes git, and sets up beads tracking in one step.
-
-The new project gets a fresh Beads state. The template itself is scaffold only; it should not be treated as a live tracker database.
+This copies the template, initializes Git, and commits the scaffold. When `bd`
+is installed it also creates fresh Beads state and installs Beads Git hooks.
+Without `bd`, setup prints the deferred initialization command. The template
+itself is scaffold only; it should not be treated as a live tracker database.
 
 ### Manual setup
 
@@ -34,8 +35,8 @@ git clone https://github.com/richpryce/claude-code-project-template.git my-proje
 cd my-project-name
 rm -rf .git .beads setup.sh
 git init
-bd init
-bd hooks install          # Auto-syncs JSONL on commit/pull
+bd init --non-interactive --skip-agents
+bd hooks install                     # Install Git hooks
 cp .env.example .env      # Edit with your values
 ```
 
@@ -59,11 +60,11 @@ Until `/brain-dump` or an OpenSpec command creates a real artifact, `openspec/` 
 3. BRIEF      plans/current/TEMPLATE.md or docs/templates/task-brief.md
 4. WORK       claude  (AI-assisted development)
 5. REVIEW     docs/templates/review-prompt.md + scenario checks
-6. CHECKPOINT git add [files] && git commit -m "checkpoint: msg (bd-xxx)"
-              bd sync
-7. TEST       npm test
+6. CHECKPOINT git add [files] && git commit -m "type(scope): description"
+              bd sync  # Only when a Dolt remote is configured
+7. TEST       Run the exact commands recorded in AGENTS.md
 8. FINISH     bd close <id> --reason "Completed" --json
-              bd sync && git push
+              bd sync  # If configured; push when the workflow requires it
 ```
 
 ## Slash Commands (in Claude Code)
@@ -71,8 +72,8 @@ Until `/brain-dump` or an OpenSpec command creates a real artifact, `openspec/` 
 | Command | Purpose |
 |---------|---------|
 | `/start-bead` | Create/pick a beads issue and start work |
-| `/complete-bead` | Run tests, commit, close issue, sync |
-| `/checkpoint` | Stage, commit, sync current progress |
+| `/complete-bead` | Run recorded checks, commit, close issue, sync if configured |
+| `/checkpoint` | Verify and commit a coherent progress checkpoint |
 | `/status` | Show issues, git state, ready tasks |
 | `/plan` | Plan before implementing (waits for approval) |
 | `/tdd` | Test-driven development cycle |
@@ -88,7 +89,7 @@ Until `/brain-dump` or an OpenSpec command creates a real artifact, `openspec/` 
 | `bd close <id> --reason "msg" --json` | Close issue |
 | `bd list --json` | List all issues |
 | `bd ready --json` | Show unblocked issues |
-| `bd sync` | Sync database with git |
+| `bd sync` | Sync with a configured Dolt remote |
 | `bd update <id> --notes "msg"` | Add notes to issue |
 | `bd show <id> --json` | Show issue details |
 
@@ -103,7 +104,8 @@ Until `/brain-dump` or an OpenSpec command creates a real artifact, `openspec/` 
 
 ## Documentation
 
-- `CLAUDE.md` — Agent instructions (auto-loaded)
+- `AGENTS.md` — Canonical project and workflow instructions; fill in the project and command placeholders
+- `CLAUDE.md` — Claude Code bridge that imports `AGENTS.md`
 - `docs/SPEC.md` — Project specification
 - `docs/DECISIONS.md` — Architecture decisions
 - `openspec/specs/` — Feature specifications

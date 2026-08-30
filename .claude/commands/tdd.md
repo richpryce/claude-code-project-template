@@ -1,36 +1,35 @@
 # TDD (Outside-In)
 
-Enforce outside-in TDD: prove user-visible behavior first, then implement inward.
+Use outside-in TDD to prove changed behavior first, then implement inward.
 
 ## Instructions
 
-Follow this cycle:
+1. **Define the outcome** — State the observable behavior and acceptance criteria.
+2. **Red at the boundary** — Add the smallest useful failing scenario, contract,
+   integration, or acceptance test for that behavior.
+3. **Green with a thin slice** — Implement the minimum end-to-end change that
+   makes the boundary test pass.
+4. **Add focused tests** — Reproduce edge cases and error paths at the narrowest
+   useful level before implementing them.
+5. **Green** — Implement only enough internal logic to pass.
+6. **Refactor** — Improve the design while all relevant tests remain green.
+7. **Verify** — Run the repository's required final gates.
 
-1. **DEFINE OUTCOME** — State user-visible behavior and acceptance criteria.
-2. **RED (ACCEPTANCE)** — Add a failing acceptance/E2E (or API contract) test for the behavior.
-3. **GREEN (THIN SLICE)** — Implement the thinnest end-to-end slice to pass it.
-4. **RED (INTEGRATION/UNIT)** — Add failing integration/unit tests for edge/error logic discovered.
-5. **GREEN** — Implement minimal internals to pass.
-6. **REFACTOR** — Improve design while keeping all tests green.
-7. **VERIFY** — Run full suite + coverage.
+## Commands
 
-## Required Commands
+Read the exact setup, focused-test, full-test, lint, type-check, build, and
+coverage commands from `AGENTS.md` and the repository's manifests or CI. If the
+placeholders in `AGENTS.md` are unresolved, derive and record the real commands
+before continuing. Do not assume Node or invent `npm` commands.
 
-```bash
-npm test
-npm test -- --coverage
-```
-
-If available in the project, also run:
-
-```bash
-npm run lint
-npm run typecheck
-```
+Run coverage only when the project defines a coverage command or threshold.
 
 ## Rules
 
-- Tests MUST fail before implementing corresponding code.
-- Start from behavior first, not helper internals.
-- Keep acceptance tests small and focused on critical paths.
-- Do not skip the final full-suite run.
+- Prefer to observe a test fail before implementing the corresponding behavior.
+- If a useful automated failing test is impractical, explain why and agree on
+  another verification method rather than adding a low-value test.
+- Start from observable behavior, not helper internals.
+- Keep high-level tests focused on critical contracts; test edge logic at lower
+  levels where that gives clearer failures.
+- Do not skip the required final gate listed in `AGENTS.md`.

@@ -8,7 +8,7 @@ Turn an unstructured project brain dump into an execution-ready brief with minim
 
 If `.beads/` is missing:
 ```bash
-bd init
+bd init --non-interactive --skip-agents
 bd hooks install
 ```
 
@@ -22,7 +22,7 @@ openspec update
 Populate:
 - `docs/SPEC.md` — goals, scope, non-goals, success criteria
 - `docs/DECISIONS.md` — key technical decisions + rationale
-- `CLAUDE.md` — stack-specific commands/structure
+- `AGENTS.md` — project purpose, stack, and verified commands (`CLAUDE.md` imports it)
 - `README.md` — project quick start and purpose
 
 Also include these required sections in `docs/SPEC.md`:

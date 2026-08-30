@@ -4,10 +4,11 @@ A ready-to-use project template for building software with [Claude Code](https:/
 
 ## What's Included
 
-- **CLAUDE.md** -- Instructions Claude follows automatically (coding style, commit format, workflow)
+- **AGENTS.md** -- Canonical cross-agent project instructions, commands, boundaries, and workflow
+- **CLAUDE.md** -- A one-line Claude Code import of `AGENTS.md`, preventing duplicated guidance
 - **Slash commands** -- `/brain-dump`, `/start-bead`, `/plan`, `/tdd`, `/checkpoint`, `/complete-bead`, `/code-review`, `/status`
-- **Beads issue tracking** -- Fresh Git-backed task tracking initialised during setup
-- **Hooks** -- Automated guardrails that enforce issue tracking before code changes
+- **Beads issue tracking** -- Fresh Git-backed task tracking when `bd` is installed
+- **Hooks** -- Automated reminders and guardrails around issue tracking and review
 - **Rules** -- Agent behavior, coding style, security, and testing standards in `.claude/rules/`
 - **OpenSpec** -- Lightweight feature specification workflow in `openspec/`
 - **Doc templates** -- `SPEC.md` and `DECISIONS.md` for project specs and architecture decisions
@@ -28,9 +29,10 @@ A ready-to-use project template for building software with [Claude Code](https:/
 cd ~/my-project
 ```
 
-This copies the template, initializes git, and sets up beads tracking.
-
-Beads state is created fresh for every new project. The template repo itself does **not** ship canonical issue history.
+This copies the template, initializes Git, and commits the scaffold. When `bd`
+is installed it also creates fresh Beads state and installs Beads Git hooks;
+otherwise setup prints the deferred initialization command. The template repo
+itself does **not** ship canonical issue history.
 
 ### 2. Start Claude Code and describe your idea
 
@@ -57,12 +59,14 @@ Claude picks up an issue, marks it in-progress, and starts working. When you're 
 > /complete-bead
 ```
 
-This runs tests, commits, closes the issue, and syncs.
+This runs the project's recorded verification commands, commits, closes the
+issue, and syncs when a Dolt remote is configured.
 
 ## Project Structure
 
 ```
-CLAUDE.md               # Agent instructions (auto-loaded by Claude Code)
+AGENTS.md                # Canonical instructions for all coding agents
+CLAUDE.md                # Claude Code bridge: @AGENTS.md
 GETTING-STARTED.md      # Detailed setup and workflow reference
 docs/
   SPEC.md               # Project specification (fill in or use /brain-dump)
@@ -71,6 +75,8 @@ docs/
 plans/
   current/              # Active task briefs and execution plans
 openspec/
+  CLAUDE.md             # Claude bridge to scoped OpenSpec instructions
+  AGENTS.md             # Scoped OpenSpec instructions for coding agents
   project.md            # Project context (identity, stack, constraints)
   specs/                # Feature specifications
   changes/              # Change proposals for existing features
@@ -79,7 +85,7 @@ openspec/
 .claude/
   commands/             # Slash commands (/start-bead, /tdd, etc.)
   rules/                # Auto-loaded rules (behavior, style, security, testing)
-  hooks.json            # Automated hooks (beads enforcement, console.log warnings)
+  hooks.json            # Automated hooks (beads reminders, console.log warnings)
 src/                    # Source code
 examples/               # Known-good patterns and implementation recipes
 tests/                  # Test files (mirrors src/ structure)
@@ -96,8 +102,8 @@ infrastructure/         # Deployment configs
 |---------|-------------|
 | `/brain-dump` | Turn an unstructured idea into specs, docs, and issues |
 | `/start-bead` | Pick or create a beads issue and start work |
-| `/complete-bead` | Run tests, commit, close the issue, sync |
-| `/checkpoint` | Stage, commit, and sync current progress |
+| `/complete-bead` | Run recorded checks, commit, close the issue, and sync if configured |
+| `/checkpoint` | Verify and commit a coherent progress checkpoint |
 | `/plan` | Design an approach and wait for your approval before coding |
 | `/tdd` | Test-driven development cycle (red/green/refactor) |
 | `/code-review` | Security and quality review of recent changes |
@@ -105,14 +111,14 @@ infrastructure/         # Deployment configs
 
 ## Workflow
 
-The template enforces a simple loop:
+The template supports a simple loop:
 
 1. **Pick work** -- `bd ready` shows unblocked issues, or create one with `bd create`
 2. **Start** -- `bd update <id> --status in_progress`
 3. **Brief & plan** -- Fill out `plans/current/TEMPLATE.md` or `docs/templates/task-brief.md` for non-trivial work
-4. **Build** -- Write code with Claude. Commit frequently with `(bd-xxx)` in the message.
+4. **Build** -- Write code with Claude and make atomic commits.
 5. **Review & verify** -- Use `docs/templates/review-prompt.md` and scenario checks before merge
-6. **Finish** -- `bd close <id>`, run tests, `bd sync`, `git push`
+6. **Finish** -- Run the recorded checks, close the issue, sync if configured, and publish when required
 
 Hooks automatically warn you if you try to edit code or commit without an active issue.
 
@@ -120,7 +126,8 @@ Hooks automatically warn you if you try to edit code or commit without an active
 
 After running `setup.sh`, make it yours:
 
-- **CLAUDE.md** -- Update the project overview, stack, and commands sections
+- **AGENTS.md** -- Update the project overview, stack, and exact commands; remove inapplicable rules
+- **CLAUDE.md** -- Leave as `@AGENTS.md` unless Claude genuinely needs a separate root instruction
 - **docs/SPEC.md** -- Fill in your project specification (or let `/brain-dump` do it)
 - **openspec/project.md** -- Set your project identity, tech stack, and constraints
 - **.claude/rules/** -- Adjust coding style, security, or testing rules to match your preferences
@@ -138,7 +145,7 @@ git clone https://github.com/richpryce/claude-code-project-template.git my-proje
 cd my-project
 rm -rf .git .beads setup.sh
 git init
-bd init && bd hooks install
+bd init --non-interactive --skip-agents && bd hooks install
 cp .env.example .env
 ```
 

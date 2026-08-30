@@ -62,7 +62,7 @@ import type { User } from './types/user';
 ## Getting Started
 
 1. Review existing code patterns
-2. Check CLAUDE.md for project conventions
+2. Check `AGENTS.md` for project conventions (`CLAUDE.md` imports it)
 3. Follow test-driven development
 4. Keep changes atomic and focused
 

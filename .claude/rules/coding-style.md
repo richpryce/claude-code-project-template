@@ -1,28 +1,16 @@
 # Coding Style Rules
 
-## Size Limits
+These defaults apply only when the repository has not established a more
+specific convention through formatters, linters, generated code, or nearby
+implementation.
 
-- **Files:** >200 lines consider splitting, >400 should split, >600 must split
-- **Functions:** >30 lines consider extracting, >50 should extract, >80 must extract
-- **Nesting:** Maximum 4 levels — flatten with early returns
-
-## Patterns
-
-- Prefer immutable operations (`[...arr, item]` over `arr.push(item)`)
-- Async/await over `.then()` chains
-- Named constants over magic numbers
-- Proper logging (logger.info/error) over console.log
-- Explicit error handling — no silent catches, specific error types
-
-## Imports Order
-
-1. External packages
-2. Internal modules (absolute paths)
-3. Relative imports
-4. Types (if separate)
-
-## Comments
-
-- Explain "why", not "what"
-- No commented-out code
-- No obvious comments (`// increment counter`)
+- Match the language, framework, naming, import ordering, and error-handling
+  patterns already used in the affected area.
+- Prefer clear, direct code over speculative abstractions.
+- Keep functions and files cohesive. Split them when distinct responsibilities
+  emerge, not to satisfy an arbitrary line count.
+- Use names that express intent; avoid unexplained magic values.
+- Explain non-obvious reasons and constraints in comments, not mechanics already
+  visible in the code.
+- Do not leave commented-out code or temporary debugging output.
+- Let project formatters and linters decide mechanical style.
